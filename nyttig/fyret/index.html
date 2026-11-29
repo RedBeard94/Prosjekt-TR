@@ -192,6 +192,15 @@
   main,main.sider,main.fy,.pfoot,.rgstrip{max-width:none;padding-left:clamp(20px,5vw,64px);padding-right:clamp(20px,5vw,64px)}
 }
 </style><!--/rg:bredde-->
+<style id="rg-back">
+/* Felles tilbakeknapp for hele nettstedet (ikke diabetes-appene) */
+a.back{display:inline-flex!important;align-items:center;gap:6px;margin:0 0 18px!important;padding:0 16px 0 10px!important;min-height:42px!important;
+ border:1.5px solid #d9e0e7;border-radius:999px;background:#fff;color:#16202b!important;font-size:.95rem!important;font-weight:700!important;
+ text-decoration:none!important;box-shadow:0 1px 3px rgba(22,32,43,.07);transition:border-color .15s,background .15s;-webkit-tap-highlight-color:transparent}
+a.back:hover,a.back:focus-visible{border-color:#16202b;background:#fff;text-decoration:none!important;outline:none}
+a.back:active{transform:scale(.97)}
+a.back .bki{flex:none;color:#c8794a}
+</style>
 </head>
 <body>
 <header>
@@ -387,7 +396,7 @@ function verdict(w,o){
 
 /* ---------- visninger ---------- */
 function viewHub(){
-  var h='<span class="tag"><span class="dot"></span> Ti fyr, fra Tvedestrand til Egersund</span>';
+  var h='<a class="back" href="../apper/index.html"><svg class="bki" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Apper</a><br>'+'<span class="tag"><span class="dot"></span> Ti fyr, fra Tvedestrand til Egersund</span>';
   h+='<h1>Fyrene <em>langs Sørlandskysten.</em></h1>';
   h+='<p class="lead">Velg et fyr for å se været, sjøen og tidevannet der akkurat nå. Tallene kommer fra Meteorologisk institutt og Kartverket.</p>';
   h+='<div class="grid">';
@@ -416,7 +425,7 @@ function m(l,v,s,e){ return '<div class="m"><div class="l">'+l+(e?'<span class="
 
 function viewDetail(L){
   document.title=L.name+" fyr – Reinertsengruppen";
-  var h='<a class="back" href="#/">← Alle fyr</a>';
+  var h='<a class="back" href="#/"><svg class="bki" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Alle fyr</a>';
   h+='<div class="head">'+tower(L.t)+'<div><span class="tag"><span class="dot" id="dot"></span> <span id="tagTxt">Henter forholdene …</span></span><h1>'+esc(L.name)+' <em>fyr.</em></h1><p class="lead" style="margin:0">'+esc(L.kommune)+' kommune. '+esc(L.fact)+'</p></div></div>';
   if(L.lat===null){
     h+='<div class="err">Koordinatene til dette fyret mangler, så vi kan ikke hente data ennå.</div>'+foot();
