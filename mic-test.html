@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Mikrofontest</title>
-<!-- Midlertidig mikrofontest for Smart Display (Claude, 21.12.2026).
+<!-- Midlertidig mikrofontest 2 for Smart Display (Claude, 21.12.2026).
      Tar ikke opp, lagrer ikke og sender ingenting. Viser bare om nettleseren får mikrofonen
      og et lydnivå lokalt på skjermen. Slett filen etter testen. -->
 <style>
@@ -27,6 +27,7 @@ button { font-size: 3vh; padding: 2vh 4vh; background: #E0B676; color: #3A2A12; 
   <div class="linje" id="c"></div>
   <button id="start">Test mikrofonen</button>
   <div class="linje" id="d">Trykk knappen og snakk.</div>
+  <div class="linje" id="e2">Lydmotor: ikke startet</div>
   <div id="maaler"><div id="nivaa"></div></div>
   <div class="linje" id="e" style="font-size:2vh;color:#8A7C68;margin-top:3vh"></div>
 </div>
@@ -49,21 +50,33 @@ button { font-size: 3vh; padding: 2vh 4vh; background: #E0B676; color: #3A2A12; 
   } else {
     sett('c', 'Lydinnganger: kan ikke spørre', false);
   }
+  var ctx = null, strom = null, timer = null, toppMaks = 0;
   document.getElementById('start').onclick = function () {
     if (!(md && md.getUserMedia)) { sett('d', 'Mikrofon: IKKE MULIG i denne nettleseren.', false); return; }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    try {
+      if (!ctx && AC) ctx = new AC();
+      if (ctx && ctx.resume) ctx.resume();
+    } catch (e) { sett('e2', 'Lydmotor-feil: ' + e.name, false); }
+    if (strom) { strom.getTracks().forEach(function (t) { t.stop(); }); strom = null; }
+    if (timer) { clearInterval(timer); timer = null; }
+    toppMaks = 0;
     sett('d', 'Spør om mikrofonen ...');
-    md.getUserMedia({ audio: true }).then(function (strom) {
-      sett('d', 'Mikrofon: FÅR TILGANG. Snakk, og se om streken beveger seg.', true);
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      var ctx = new AC(), kilde = ctx.createMediaStreamSource(strom), an = ctx.createAnalyser();
-      an.fftSize = 512; kilde.connect(an);
+    md.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } }).then(function (s) {
+      strom = s;
+      var spor = s.getAudioTracks()[0];
+      sett('d', 'Mikrofon: FÅR TILGANG (' + (spor ? spor.label || 'ukjent navn' : 'ingen spor') + '). Snakk høyt.', true);
+      if (!ctx) { sett('e2', 'Ingen lydmotor i nettleseren', false); return; }
+      var kilde = ctx.createMediaStreamSource(s), an = ctx.createAnalyser();
+      an.fftSize = 1024; kilde.connect(an);
       var buf = new Uint8Array(an.fftSize), bar = document.getElementById('nivaa');
-      setInterval(function () {
+      timer = setInterval(function () {
         an.getByteTimeDomainData(buf);
         var m = 0; for (var i = 0; i < buf.length; i++) { var v = Math.abs(buf[i] - 128); if (v > m) m = v; }
+        if (m > toppMaks) toppMaks = m;
         bar.style.width = Math.min(100, Math.round(m / 128 * 300)) + '%';
-      }, 100);
+        sett('e2', 'Lydmotor: ' + ctx.state + ' | nivå nå: ' + m + ' | høyeste: ' + toppMaks + ' (stillhet ca. 0–2, tale over 10)', toppMaks > 10 ? true : null);
+      }, 150);
     }, function (e) {
       sett('d', 'Mikrofon: NEKTET (' + e.name + (e.message ? ': ' + e.message : '') + ')', false);
     });
